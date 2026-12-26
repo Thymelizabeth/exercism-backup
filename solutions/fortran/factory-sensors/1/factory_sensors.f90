@@ -1,0 +1,83 @@
+module factory_sensors
+  implicit none
+
+  integer, parameter :: check_passed = 0
+  integer, parameter :: humidity_too_high = 1
+  integer, parameter :: sensor_broken = 2
+  integer, parameter :: overheating = 3
+  integer, parameter :: machine_failure = 4
+
+contains
+
+  ! Task 1
+  subroutine humidity_check(humidity, status)
+    integer, intent(in) :: humidity
+    integer, intent(out) :: status
+
+    if (humidity > 70) then
+       status = humidity_too_high
+    else
+       status = check_passed
+    end if
+  end subroutine humidity_check
+
+  ! Task 2
+  subroutine temperature_check(temperature, status)
+    integer, intent(in) :: temperature
+    integer, intent(out) :: status
+
+    if (temperature < -273) then
+       status = sensor_broken
+    else if (temperature > 500) then
+       status = overheating
+    else
+       status = check_passed
+    end if
+  end subroutine temperature_check
+
+  ! Task 3
+  function status_message(status) result(message)
+    integer, intent(in) :: status
+    character(len=:), allocatable :: message
+
+    select case (status)
+    case (check_passed)
+       message = "check passed"
+    case (humidity_too_high)
+       message = "humidity too high"
+    case (sensor_broken)
+       message = "sensor broken"
+    case (overheating)
+       message = "overheating"
+    case (machine_failure)
+       message = "machine failure"
+    case default
+       message = "unknown status"
+    end select
+  end function status_message
+
+  ! Task 4
+  subroutine machine_monitor(humidity, temperature, status, message)
+    integer, intent(in) :: humidity
+    integer, intent(in) :: temperature
+    integer, intent(out) :: status
+    character(len=:), allocatable, intent(out) :: message
+
+    message = ""
+    call humidity_check(humidity, status)
+    if (status /= check_passed) then
+       message = status_message(status)
+    end if
+    call temperature_check(temperature, status)
+    if (status /= check_passed) then
+       if (message /= "") then
+          message = message // "; ";
+       end if
+       message = message // status_message(status)
+    end if
+    if (message /= "") then
+       status = machine_failure
+    end if
+  end subroutine machine_monitor
+
+end module factory_sensors
